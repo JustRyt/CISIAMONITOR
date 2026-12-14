@@ -3,12 +3,12 @@ import requests
 from bs4 import BeautifulSoup
 
 TARGET_URL = "https://testcisia.it/calendario.php?tolc=cents&l=gb&lingua=inglese"
-NTFY_TOPIC = os.getenv("NTFY_TOPIC", "cisianotif")
+NTFY_TOPIC = "cisianotif"
 
 
 def send_notification(details: str) -> None:
   response = requests.post(
-      f"https://ntfy.sh{NTFY_TOPIC}",
+      f"https://ntfy.sh/{NTFY_TOPIC}",
       data=f"BOOK NOW: {details}".encode("utf-8"),
       headers={
           "Title": "CEnT-S@HOME SEAT OPEN!",
