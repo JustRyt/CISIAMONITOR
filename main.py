@@ -3,25 +3,30 @@ import requests
 from bs4 import BeautifulSoup
 
 TARGET_URL = "https://testcisia.it/calendario.php?tolc=cents&l=gb&lingua=inglese"
-NTFY_TOPIC = "cisianotif"
+NTFY_TOPIC = os.getenv("NTFY_TOPIC", "cisianotif")
 
 
 def send_notification(details: str) -> None:
-  requests.post(
-      f"https://ntfy.sh/{NTFY_TOPIC}",
+  response = requests.post(
+      f"https://ntfy.sh{NTFY_TOPIC}",
       data=f"BOOK NOW: {details}".encode("utf-8"),
       headers={
-          "Title": "CEnT-S@UNI SEAT OPEN!",
+          "Title": "CEnT-S@HOME SEAT OPEN!",
           "Priority": "urgent",
           "Tags": "rotating_light,mortar_board",
           "Click": "https://testcisia.it",
       },
       timeout=10,
   )
+  response.raise_for_status()
   print(f"ALERT SENT: {details}")
 
 
 def check_cisia_seats() -> None:
+  if os.getenv("TEST_MODE") == "true":
+    send_notification("TEST: Sapienza Roma (ROMA) on 12/01/2027 - Seats: 5")
+    return
+
   headers = {
       "User-Agent": (
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
@@ -40,7 +45,7 @@ def check_cisia_seats() -> None:
       continue
 
     test_format, university, _, city, _, seats, state, date = cells[:8]
-    
+
     if "CENT@HOME" not in test_format.upper():
       continue
 
