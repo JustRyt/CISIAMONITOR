@@ -8,7 +8,7 @@ NTFY_TOPIC = "cisianotif"
 
 def send_notification(details: str) -> None:
   requests.post(
-      f"https://ntfy.sh{NTFY_TOPIC}",
+      f"https://ntfy.sh/{NTFY_TOPIC}",
       data=f"BOOK NOW: {details}".encode("utf-8"),
       headers={
           "Title": "CEnT-S@UNI SEAT OPEN!",
